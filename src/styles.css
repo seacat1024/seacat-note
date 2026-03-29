@@ -1540,3 +1540,112 @@ html, body, #root {
   min-height: 0 !important;
   overflow: auto !important;
 }
+
+
+/* Custom line-height dropdown */
+.ck-line-height-dropdown__toolbar {
+  min-width: 92px !important;
+}
+
+.ck-line-height-dropdown__toolbar .ck-button {
+  justify-content: flex-start !important;
+  width: 92px !important;
+  min-width: 92px !important;
+}
+
+.ck-line-height-dropdown__toolbar .ck-button__label {
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+.ck-content p[style*="line-height: 1;"] { line-height: 1 !important; }
+.ck-content p[style*="line-height: 1.15;"] { line-height: 1.15 !important; }
+.ck-content p[style*="line-height: 1.5;"] { line-height: 1.5 !important; }
+.ck-content p[style*="line-height: 2;"] { line-height: 2 !important; }
+.ck-content p[style*="line-height: 2.5;"] { line-height: 2.5 !important; }
+.ck-content p[style*="line-height: 3;"] { line-height: 3 !important; }
+
+.ck-content h1[style*="line-height: 1;"],
+.ck-content h2[style*="line-height: 1;"],
+.ck-content h3[style*="line-height: 1;"],
+.ck-content li[style*="line-height: 1;"],
+.ck-content blockquote[style*="line-height: 1;"] { line-height: 1 !important; }
+.ck-content h1[style*="line-height: 1.15;"],
+.ck-content h2[style*="line-height: 1.15;"],
+.ck-content h3[style*="line-height: 1.15;"],
+.ck-content li[style*="line-height: 1.15;"],
+.ck-content blockquote[style*="line-height: 1.15;"] { line-height: 1.15 !important; }
+.ck-content h1[style*="line-height: 1.5;"],
+.ck-content h2[style*="line-height: 1.5;"],
+.ck-content h3[style*="line-height: 1.5;"],
+.ck-content li[style*="line-height: 1.5;"],
+.ck-content blockquote[style*="line-height: 1.5;"] { line-height: 1.5 !important; }
+.ck-content h1[style*="line-height: 2;"],
+.ck-content h2[style*="line-height: 2;"],
+.ck-content h3[style*="line-height: 2;"],
+.ck-content li[style*="line-height: 2;"],
+.ck-content blockquote[style*="line-height: 2;"] { line-height: 2 !important; }
+.ck-content h1[style*="line-height: 2.5;"],
+.ck-content h2[style*="line-height: 2.5;"],
+.ck-content h3[style*="line-height: 2.5;"],
+.ck-content li[style*="line-height: 2.5;"],
+.ck-content blockquote[style*="line-height: 2.5;"] { line-height: 2.5 !important; }
+.ck-content h1[style*="line-height: 3;"],
+.ck-content h2[style*="line-height: 3;"],
+.ck-content h3[style*="line-height: 3;"],
+.ck-content li[style*="line-height: 3;"],
+.ck-content blockquote[style*="line-height: 3;"] { line-height: 3 !important; }
+
+
+/* Refine line-height dropdown appearance */
+.ck-line-height-dropdown__toolbar {
+  min-width: 88px !important;
+  padding: 4px !important;
+}
+
+.ck-line-height-dropdown__toolbar.ck-toolbar {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.ck-line-height-dropdown__toolbar .ck-button {
+  justify-content: flex-start !important;
+  width: 80px !important;
+  min-width: 80px !important;
+  height: 32px !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.ck-line-height-dropdown__toolbar .ck-button:focus,
+.ck-line-height-dropdown__toolbar .ck-button.ck-on:focus {
+  box-shadow: none !important;
+}
+
+.ck-line-height-dropdown__toolbar .ck-button__label {
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+/* Make selected line-height closer to the actual numeric effect by removing paragraph margins */
+.ck-content p[style*="line-height"],
+.ck-content h1[style*="line-height"],
+.ck-content h2[style*="line-height"],
+.ck-content h3[style*="line-height"],
+.ck-content li[style*="line-height"],
+.ck-content blockquote[style*="line-height"] {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Slight default spacing for consecutive styled blocks */
+.ck-content p[style*="line-height"] + p[style*="line-height"],
+.ck-content h1[style*="line-height"] + p[style*="line-height"],
+.ck-content h2[style*="line-height"] + p[style*="line-height"],
+.ck-content h3[style*="line-height"] + p[style*="line-height"],
+.ck-content p[style*="line-height"] + h1[style*="line-height"],
+.ck-content p[style*="line-height"] + h2[style*="line-height"],
+.ck-content p[style*="line-height"] + h3[style*="line-height"] {
+  margin-top: 0.1em !important;
+}

@@ -25,6 +25,8 @@ import {
   ImageUpload,
   Base64UploadAdapter,
   PictureEditing,
+  Table,
+  TableToolbar,
   Alignment,
   FontFamily,
   FontSize,
@@ -35,6 +37,7 @@ import {
   type EditorConfig,
 } from 'ckeditor5'
 import 'ckeditor5/ckeditor5.css'
+import LineHeightPlugin from './LineHeightPlugin'
 
 type Props = {
   content: string
@@ -76,36 +79,40 @@ export default function TiptapEditor({ content, editable = true, onChange }: Pro
         ImageUpload,
         Base64UploadAdapter,
         PictureEditing,
+        Table,
+        TableToolbar,
         Alignment,
         FontFamily,
         FontSize,
         FontColor,
         FontBackgroundColor,
+        LineHeightPlugin,
         Undo,
       ],
-      toolbar: [
-        'undo', 'redo',
-        '|',
-        'heading',
-        '|',
-        'fontFamily', 'fontSize',
-        '|',
-        'bold', 'italic', 'underline', 'strikethrough', 'code',
-        '|',
-        'fontColor', 'fontBackgroundColor',
-        '|',
-        'bulletedList', 'numberedList', 'todoList',
-        '|',
-        'outdent', 'indent',
-        '|',
-        'blockQuote', 'codeBlock', 'horizontalLine',
-        '|',
-        'link',
-        '|',
-        'alignment',
-        '|',
-        'uploadImage',
-      ],
+      toolbar: {
+        shouldNotGroupWhenFull: false,
+        items: [
+          'undo', 'redo',
+          '|',
+          'heading',
+          '|',
+          'fontFamily', 'fontSize', 'lineHeight',
+          '|',
+          'bold', 'italic', 'underline', 'strikethrough',
+          '|',
+          'fontColor', 'fontBackgroundColor',
+          '|',
+          'bulletedList', 'numberedList',
+          '|',
+          'alignment',
+          '|',
+          {
+            label: '更多',
+            withText: true,
+            items: [ 'blockQuote', 'insertTable', 'link', 'uploadImage', 'code', 'todoList', 'outdent', 'indent', 'codeBlock', 'horizontalLine' ]
+          }
+        ],
+      },
 
 
       fontFamily: {
@@ -127,6 +134,9 @@ export default function TiptapEditor({ content, editable = true, onChange }: Pro
         supportAllValues: true,
       },
 
+      table: {
+        contentToolbar: [ 'tableColumn', 'tableRow', 'mergeTableCells' ],
+      },
       heading: {
         options: [
           { model: 'paragraph', title: '正文', class: 'ck-heading_paragraph' },
