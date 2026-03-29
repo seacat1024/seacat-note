@@ -71,18 +71,6 @@ button.primary { background: #2f6bff; border-color: #2f6bff; color: white; }
 .editor-toolbar { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #eceef5; align-items: center; flex-wrap: wrap; }
 .editor-meta { display: flex; gap: 12px; padding: 6px 12px; border-bottom: 1px solid #eceef5; font-size: 12px; color: #6b7280; flex-wrap: wrap; }
 .editor-content { flex: 1; padding: 12px 14px; overflow: auto; outline: none; font-size: 15px; line-height: 1.65; }
-.editor-content > * { margin-top: 0; margin-bottom: 0; }
-.editor-content p,
-.editor-content div,
-.editor-content li,
-.editor-content blockquote,
-.editor-content h1,
-.editor-content h2,
-.editor-content h3,
-.editor-content h4,
-.editor-content h5,
-.editor-content h6 { margin-top: 0; margin-bottom: 0; line-height: inherit; }
-
 .editor-content[contenteditable="false"] { cursor: default; background: #fffef7; }
 
 .toolbar-select { height: 28px; border: 1px solid #d9dfeb; border-radius: 7px; padding: 0 8px; background: white; font-size: 12px; color: #475467; }
@@ -202,15 +190,8 @@ button.primary { background: #2f6bff; border-color: #2f6bff; color: white; }
 .image-mini-toolbar{display:flex;align-items:center;gap:6px;padding:6px 12px;border-bottom:1px solid #eceef5;background:#fbfcff;font-size:12px;color:#667085;flex-wrap:wrap;position:sticky;top:0;z-index:5}
 .image-mini-toolbar button{height:24px;padding:0 8px;border:1px solid #dde2ea;border-radius:7px;background:#fff}
 .editor-content img, .vault-rich-editor img{max-width:none;height:auto;}
-.editor-image-card{display:inline-flex;position:relative;vertical-align:top;border-radius:14px;overflow:visible;background:#fff;cursor:grab;transition:transform .15s ease, box-shadow .15s ease;margin:6px 10px 6px 0}
-.editor-image-spacer{display:inline;white-space:pre-wrap}
-.editor-image-card:hover{transform:translateY(-1px)}
-.editor-image-card.is-dragging{opacity:.65;cursor:grabbing}
-.editor-image-card.drop-before::before,.editor-image-card.drop-after::after{content:'';position:absolute;top:8px;bottom:8px;width:3px;border-radius:999px;background:#2f6bff}
-.editor-image-card.drop-before::before{left:-8px}
-.editor-image-card.drop-after::after{right:-8px}
-.editor-image{cursor:pointer;box-shadow:none;transition:box-shadow .15s ease, transform .15s ease;border-radius:12px}
-.editor-image:hover,.editor-image.is-selected,.editor-image-card:has(.editor-image.is-selected){box-shadow:0 0 0 2px rgba(47,107,255,.18)}
+.editor-image{cursor:pointer;box-shadow:none;transition:box-shadow .15s ease}
+.editor-image:hover,.editor-image.is-selected{box-shadow:0 0 0 2px rgba(47,107,255,.18)}
 .editor-table{border-collapse:collapse;width:auto;max-width:100%;margin:10px 0;background:#fff}
 .editor-table td,.editor-table th{border:1px solid #d9dfeb;min-width:120px;padding:8px 10px;vertical-align:top}
 .editor-table td:focus,.editor-table th:focus{outline:none;background:#f8fbff}
@@ -1264,4 +1245,298 @@ button.primary { background: #2f6bff; border-color: #2f6bff; color: white; }
 .more-pop {
   z-index: 9999 !important;
   isolation: isolate;
+}
+
+
+.tiptap-wrapper { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tiptap-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid #e7ebf3;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: inherit;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.toolbar-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid #eef2f7;
+  flex: 0 0 auto;
+}
+.toolbar-group:last-child { border-right: none; }
+.tiptap-toolbar button,
+.image-bubble-menu button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.image-bubble-menu {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border: 1px solid #dbe3f1;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+}
+.tiptap-content {
+  background: #fff;
+  min-height: 220px;
+}
+.tiptap-content .ProseMirror {
+  min-height: 100%;
+  outline: none;
+  padding: 12px 0;
+}
+.tiptap-content p { margin: 0 0 0.75em; }
+.tiptap-content ul, .tiptap-content ol { padding-left: 1.4em; }
+.tiptap-content h1, .tiptap-content h2, .tiptap-content h3 { margin: 0.6em 0 0.4em; }
+.tiptap-content pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  overflow: auto;
+}
+.tiptap-content blockquote {
+  border-left: 3px solid #cbd5e1;
+  margin: 0.75em 0;
+  padding-left: 12px;
+  color: #475569;
+}
+.tiptap-content a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+.tiptap-content img,
+.tiptap-content .tiptap-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.tiptap-content .ProseMirror-selectednode {
+  outline: 2px solid #2f6bff;
+  outline-offset: 2px;
+}
+
+
+.ckeditor-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ckeditor-shell .ck.ck-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.ckeditor-shell .ck.ck-editor__main {
+  flex: 1;
+  min-height: 0;
+}
+
+.ckeditor-shell .ck.ck-content {
+  min-height: 420px;
+}
+
+.ckeditor-shell .ck.ck-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+
+
+
+/* Layout fixes */
+.app-shell,
+.app-layout {
+  height: 100vh;
+}
+
+.sidebar,
+.left-sidebar,
+.tree-pane,
+.app-sidebar {
+  min-height: 0;
+}
+
+.sidebar,
+.left-sidebar,
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.tree-panel,
+.tree-section,
+.sidebar-main,
+.note-tree-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.vault-section {
+  margin-top: auto;
+  flex: 0 0 auto;
+}
+
+.app-shell{
+  display:flex;
+  min-height:100vh;
+  height:100vh;
+}
+
+.sidebar{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  height:100vh;
+}
+
+.tree-panel{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+}
+
+.notes-tree-panel{
+  flex:0 0 auto;
+}
+
+.vault-section{
+  margin-top:auto;
+  flex:0 0 auto;
+}
+
+
+/* Final layout overrides */
+.app-shell {
+  display: grid !important;
+  grid-template-columns: 300px minmax(0, 1fr) !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+}
+
+.sidebar {
+  width: 300px !important;
+  min-width: 300px !important;
+  max-width: 300px !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.tree-panel {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 8px 0 10px !important;
+  gap: 10px !important;
+}
+
+.notes-tree-panel {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: auto !important;
+}
+
+.vault-section {
+  margin: 0 10px 10px !important;
+  min-height: 180px !important;
+  max-height: 260px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+}
+
+.vault-tree {
+  min-height: 0 !important;
+  overflow: auto !important;
+  flex: 1 1 auto !important;
+}
+
+.editor-panel {
+  min-width: 0 !important;
+}
+
+.ckeditor-shell .ck.ck-toolbar {
+  flex-wrap: wrap !important;
+}
+
+
+/* Independent left/right scrolling */
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-shell {
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+.sidebar {
+  overflow: hidden !important;
+}
+
+.editor-panel {
+  min-width: 0 !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.ckeditor-shell {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.ckeditor-shell .ck.ck-editor {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.ckeditor-shell .ck.ck-editor__main {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.ckeditor-shell .ck.ck-content,
+.ckeditor-shell .ck-editor__editable_inline {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: auto !important;
 }

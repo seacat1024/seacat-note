@@ -14,7 +14,21 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "simple-mind-map": "^0.14.0-fix.1",
-    "simple-mind-map-plugin-themes": "^1.0.1"
+    "simple-mind-map-plugin-themes": "^1.0.1",
+    "@tiptap/react": "^3.7.2",
+    "@tiptap/pm": "^3.7.2",
+    "@tiptap/starter-kit": "^3.7.2",
+    "@tiptap/extension-image": "^3.7.2",
+    "@tiptap/extension-link": "^3.7.2",
+    "@tiptap/extension-underline": "^3.7.2",
+    "@tiptap/extension-highlight": "^3.7.2",
+    "@tiptap/extension-text-align": "^3.7.2",
+    "@tiptap/extension-task-list": "^3.7.2",
+    "@tiptap/extension-task-item": "^3.7.2",
+    "@tiptap/extension-color": "^3.7.2",
+    "@tiptap/extension-text-style": "^3.7.2",
+    "ckeditor5": "^46.1.0",
+    "@ckeditor/ckeditor5-react": "^11.0.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.8.0",
