@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { CKEditor } from '@ckeditor/ckeditor5-react'
 import {
   ClassicEditor,
@@ -42,15 +42,51 @@ import LineHeightPlugin from './LineHeightPlugin'
 type Props = {
   content: string
   editable?: boolean
-  onChange: (html: string) => void
+  onChange: (html: string) => void | Promise<void>
 }
 
+const SAVE_DEBOUNCE_MS = 700
+
 export default function TiptapEditor({ content, editable = true, onChange }: Props) {
-  const [data, setData] = useState(content || '<p></p>')
+  const editorRef = useRef<CKEditorInstance | null>(null)
+  const timerRef = useRef<number | null>(null)
+  const pendingHtmlRef = useRef<string | null>(null)
+  const lastSentHtmlRef = useRef(content || '<p></p>')
+  const onChangeRef = useRef(onChange)
 
   useEffect(() => {
-    setData(content || '<p></p>')
+    onChangeRef.current = onChange
+  }, [onChange])
+
+  useEffect(() => {
+    lastSentHtmlRef.current = content || '<p></p>'
   }, [content])
+
+  const flushChange = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    const html = pendingHtmlRef.current
+    if (html === null || html === lastSentHtmlRef.current) return
+    pendingHtmlRef.current = null
+    lastSentHtmlRef.current = html
+    void onChangeRef.current(html)
+  }, [])
+
+  const scheduleChange = useCallback((html: string) => {
+    pendingHtmlRef.current = html
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      flushChange()
+    }, SAVE_DEBOUNCE_MS)
+  }, [flushChange])
+
+  useEffect(() => {
+    return () => {
+      flushChange()
+    }
+  }, [flushChange])
 
   const config = useMemo<EditorConfig>(
     () => ({
@@ -146,6 +182,12 @@ export default function TiptapEditor({ content, editable = true, onChange }: Pro
         ] as const,
       },
       image: {
+        insert: {
+          type: 'block',
+        },
+        styles: {
+          options: [ 'block', 'inline', 'side' ],
+        },
         toolbar: [
           'toggleImageCaption',
           'imageTextAlternative',
@@ -185,9 +227,8 @@ export default function TiptapEditor({ content, editable = true, onChange }: Pro
         defaultProtocol: 'https://',
       },
       placeholder: '开始输入内容…',
-      initialData: content || '<p></p>',
     }),
-    [content],
+    [],
   )
 
   return (
@@ -195,12 +236,16 @@ export default function TiptapEditor({ content, editable = true, onChange }: Pro
       <CKEditor
         editor={ClassicEditor}
         config={config}
-        data={data}
+        data={content || '<p></p>'}
         disabled={!editable}
+        onReady={(editor: CKEditorInstance) => {
+          editorRef.current = editor
+        }}
         onChange={(_, editor: CKEditorInstance) => {
-          const html = editor.getData()
-          setData(html)
-          onChange(html)
+          scheduleChange(editor.getData())
+        }}
+        onBlur={() => {
+          flushChange()
         }}
       />
     </div>

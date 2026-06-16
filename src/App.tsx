@@ -58,7 +58,7 @@ type VaultStatus = {
   unlocked: boolean
 }
 
-type SourceType = 'normal' | 'vault' | 'settings' | 'about'
+type SourceType = 'home' | 'normal' | 'vault' | 'attachments' | 'favorites' | 'trash' | 'settings' | 'about'
 type AppSettings = { theme: 'light' | 'ocean' | 'night'; uiFont: 'system' | 'pingfang' | 'yahei' | 'serif'; backupPath: string }
 type AppAuthStatus = { initialized: boolean; unlocked: boolean }
 type BackupExportResult = { filePath: string; fileName: string }
@@ -95,6 +95,15 @@ const emptyData: AppData = { folders: [], notes: [] }
 const emptyVault: VaultData = { folders: [], entries: [] }
 const defaultSettings: AppSettings = { theme: 'light', uiFont: 'system', backupPath: '' }
 const AUTO_LOCK_MS = 5 * 60 * 1000
+const primaryNavItems: { id: SourceType; icon: string; label: string }[] = [
+  { id: 'home', icon: '🏠', label: '首页' },
+  { id: 'normal', icon: '📝', label: '笔记中心' },
+  { id: 'vault', icon: '🔒', label: '保险箱' },
+  { id: 'attachments', icon: '📎', label: '附件中心' },
+  { id: 'favorites', icon: '⭐', label: '收藏夹' },
+  { id: 'trash', icon: '🗑', label: '回收站' },
+  { id: 'settings', icon: '⚙', label: '设置' },
+]
 
 export default function App() {
   const [data, setData] = useState<AppData>(emptyData)
@@ -122,7 +131,7 @@ export default function App() {
   const [mindDropPath, setMindDropPath] = useState<number[] | null>(null)
   const [mindCanvasDrag, setMindCanvasDrag] = useState<{ path: number[]; dx: number; dy: number } | null>(null)
   const [editingTitle, setEditingTitle] = useState(false)
-  const [source, setSource] = useState<SourceType>('normal')
+  const [source, setSource] = useState<SourceType>('home')
   const [appAuth, setAppAuth] = useState<AppAuthStatus>({ initialized: false, unlocked: false })
   const [authLoading, setAuthLoading] = useState(true)
   const [appAuthMode, setAppAuthMode] = useState<'init' | 'unlock' | null>(null)
@@ -1796,61 +1805,136 @@ ${result.filePath}`)
 
   return (
     <div className="app-shell">
+      <nav className="primary-nav" aria-label="主导航">
+        <div className="primary-brand">海猫</div>
+        <div className="primary-nav-list">
+          {primaryNavItems.map((item) => {
+            const active = source === item.id || (item.id === 'normal' && source === 'about')
+            return (
+              <button
+                key={item.id}
+                className={`primary-nav-item ${active ? 'active' : ''}`}
+                onClick={() => {
+                  setMoreOpen(false)
+                  if (item.id === 'vault') {
+                    setSource('vault')
+                    if (!vaultStatus.unlocked) setVaultAuthMode(vaultStatus.initialized ? 'unlock' : 'init')
+                    return
+                  }
+                  setSource(item.id)
+                }}
+                title={item.label}
+                aria-label={item.label}
+              >
+                <span className="primary-nav-icon">{item.icon}</span>
+                <span className="primary-nav-label">{item.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
       <aside className="sidebar">
-        <div className="sidebar-top">
-          <div className="sidebar-search-row">
-            <input ref={searchInputRef} className="search-input" placeholder="搜索标题、正文、分类（⌘/Ctrl+F）" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-            {searchText ? <button className="clear-search" onClick={() => setSearchText('')}>×</button> : null}
-          </div>
-          <div className="toolbar-mini">
-            <button className="primary" onClick={() => { setSource('normal'); openCreateNote(selectedFolderId || selectedNote?.folderId || data.folders[0]?.id || null) }}>+笔记</button>
-            <button onClick={() => { setSource('normal'); setNewFolderParent(null); setNewFolderName('') }}>+分类</button>
-            <button className="icon-tool-btn" title="刷新" aria-label="刷新" onClick={() => void reloadAppTree()}>⟳</button>
-            <button className="icon-tool-btn" title="备份 / 恢复" aria-label="备份 / 恢复" onClick={() => setBackupModalOpen(true)}>🗄</button>
-            <div className="more-wrap">
-            <button className="icon-tool-btn" onClick={(e)=>{e.stopPropagation();setMoreOpen(v=>!v)}}>›</button>
-            {moreOpen ? (
-              <div className="more-pop">
-                <button onClick={()=>{setSource('settings');setMoreOpen(false)}}>⚙ 设置</button>
-                <button onClick={()=>{setSource('about');setMoreOpen(false)}}>ⓘ 关于</button>
+        {source === 'vault' ? (
+          <>
+            <div className="sidebar-top module-sidebar-head">
+              <div>
+                <div className="module-sidebar-title">{vaultStatus.unlocked ? '🔓 保险箱' : '🔒 保险箱'}</div>
+                <div className="module-sidebar-sub">独立数据库 · 解锁后加载</div>
+              </div>
+              {vaultStatus.unlocked ? <button className="vault-inline-btn" onClick={() => void lockVault(false)}>锁定</button> : <button className="vault-inline-btn" onClick={() => setVaultAuthMode(vaultStatus.initialized ? 'unlock' : 'init')}>{vaultStatus.initialized ? '解锁' : '设置'}</button>}
+            </div>
+            <div className="tree-panel vault-module-panel">
+              {!vaultStatus.unlocked ? (
+                <div className="module-empty">
+                  <div className="module-empty-icon">🔒</div>
+                  <h3>{vaultStatus.initialized ? '保险箱已锁定' : '尚未设置保险箱'}</h3>
+                  <p>保险箱内容默认不加载、不参与普通搜索，解锁后才会读取独立数据库。</p>
+                  <button className="primary" onClick={() => setVaultAuthMode(vaultStatus.initialized ? 'unlock' : 'init')}>{vaultStatus.initialized ? '解锁保险箱' : '设置保险箱'}</button>
+                </div>
+              ) : (
+                <>
+                  <div className="toolbar-mini vault-toolbar-mini">
+                    <button className="primary" onClick={() => openCreateVaultEntry(selectedVaultFolderId || vaultData.folders[0]?.id || null)}>+ 安全笔记</button>
+                    <button onClick={() => { setNewVaultFolderParent(null); setNewVaultFolderName('') }}>+ 目录</button>
+                    <button className="icon-tool-btn" title="刷新" aria-label="刷新" onClick={() => void reloadVaultTree()}>⟳</button>
+                  </div>
+                  <div className="vault-tree vault-tree-standalone">
+                    {vaultChildFolders(null).map((f) => renderVaultFolder(f))}
+                    {!vaultData.folders.length && <div className="tree-empty">保险箱还是空的，先创建一个目录。</div>}
+                  </div>
+                </>
+              )}
+            </div>
+          </>
+        ) : source === 'normal' ? (
+          <>
+            <div className="sidebar-top">
+              <div className="sidebar-search-row">
+                <input ref={searchInputRef} className="search-input" placeholder="搜索标题、正文、分类（⌘/Ctrl+F）" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+                {searchText ? <button className="clear-search" onClick={() => setSearchText('')}>×</button> : null}
+              </div>
+              <div className="toolbar-mini">
+                <button className="primary" onClick={() => { setSource('normal'); openCreateNote(selectedFolderId || selectedNote?.folderId || data.folders[0]?.id || null) }}>+笔记</button>
+                <button onClick={() => { setSource('normal'); setNewFolderParent(null); setNewFolderName('') }}>+分类</button>
+                <button className="icon-tool-btn" title="刷新" aria-label="刷新" onClick={() => void reloadAppTree()}>⟳</button>
+                <button className="icon-tool-btn" title="备份 / 恢复" aria-label="备份 / 恢复" onClick={() => setBackupModalOpen(true)}>🗄</button>
+                <div className="more-wrap">
+                  <button className="icon-tool-btn" onClick={(e)=>{e.stopPropagation();setMoreOpen(v=>!v)}}>›</button>
+                  {moreOpen ? (
+                    <div className="more-pop">
+                      <button onClick={()=>{setSource('settings');setMoreOpen(false)}}>⚙ 设置</button>
+                      <button onClick={()=>{setSource('about');setMoreOpen(false)}}>ⓘ 关于</button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              <div className="search-meta">{query ? <>搜索结果 <strong>{noteMatchIds.size}</strong> 篇</> : <>全部 <strong>{data.notes.length}</strong> 篇笔记 · <strong>{data.folders.length}</strong> 个分类</>}</div>
+            </div>
+            <div className="tree-panel" ref={treePanelRef}>
+              <div className="notes-tree-panel notes-tree-panel-standalone">
+                {childFolders(null).map((f) => renderFolder(f))}
+                {!data.folders.length && <div className="tree-empty">还没有任何分类，先创建一个。</div>}
+                {query && noteMatchIds.size === 0 && <div className="tree-empty">没有找到匹配结果</div>}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="module-sidebar-static">
+            <div className="module-sidebar-title">{moduleTitle(source)}</div>
+            <div className="module-sidebar-sub">{moduleSubtitle(source)}</div>
+            {source === 'home' ? (
+              <div className="module-quick-actions">
+                <button className="primary" onClick={() => setSource('normal')}>进入笔记中心</button>
+                <button onClick={() => setSource('vault')}>进入保险箱</button>
+                <button onClick={() => setBackupModalOpen(true)}>备份 / 恢复</button>
               </div>
             ) : null}
           </div>
-          </div>
-          <div className="search-meta">{query ? <>搜索结果 <strong>{noteMatchIds.size}</strong> 篇</> : <>全部 <strong>{data.notes.length}</strong> 篇笔记 · <strong>{data.folders.length}</strong> 个分类</>}</div>
-        </div>
-        <div className="tree-panel" ref={treePanelRef}>
-          <div className="notes-tree-panel">
-            {childFolders(null).map((f) => renderFolder(f))}
-            {!data.folders.length && <div className="tree-empty">还没有任何分类，先创建一个。</div>}
-            {query && noteMatchIds.size === 0 && <div className="tree-empty">没有找到匹配结果</div>}
-          </div>
-
-          <div className="vault-section">
-            <div className="vault-header-row">
-              <div className="vault-title" onDoubleClick={() => setVaultAuthMode(vaultStatus.initialized ? 'unlock' : 'init')}>{vaultStatus.unlocked ? '🔓 保险箱' : '🔒 保险箱'}</div>
-              {vaultStatus.unlocked ? <button className="vault-inline-btn" onClick={() => void lockVault(false)}>退出</button> : <button className="vault-inline-btn" onClick={() => setVaultAuthMode(vaultStatus.initialized ? 'unlock' : 'init')}>{vaultStatus.initialized ? '解锁' : '设置'}</button>}
-            </div>
-            {!vaultStatus.unlocked ? (
-              <div className="vault-sub">默认不加载、不查询。双击或点击按钮后输入密码解锁。自动锁定：{Math.round(AUTO_LOCK_MS / 60000)} 分钟。忘记密码后保险箱将无法恢复。</div>
-            ) : (
-              <>
-                <div className="toolbar-mini vault-toolbar-mini">
-                  <button className="primary" onClick={() => openCreateVaultEntry(selectedVaultFolderId || vaultData.folders[0]?.id || null)}>+ 安全笔记</button>
-                  <button onClick={() => { setNewVaultFolderParent(null); setNewVaultFolderName('') }}>+ 目录</button>
-                </div>
-                <div className="vault-tree">
-                  {vaultChildFolders(null).map((f) => renderVaultFolder(f))}
-                  {!vaultData.folders.length && <div className="tree-empty">保险箱还是空的，先创建一个目录。</div>}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+        )}
       </aside>
 
       <main className="editor-panel">
-        {source === 'settings' ? (
+        {source === 'home' ? (
+          <div className="home-page">
+            <div className="home-hero">
+              <div>
+                <h1>海猫笔记</h1>
+                <p>本地优先的笔记、脑图和安全记录工作台。</p>
+              </div>
+              <div className="home-actions">
+                <button className="primary" onClick={() => setSource('normal')}>打开笔记中心</button>
+                <button onClick={() => setSource('vault')}>打开保险箱</button>
+              </div>
+            </div>
+            <div className="home-grid">
+              <button className="home-card" onClick={() => setSource('normal')}><span>📝</span><strong>{data.notes.length} 篇笔记</strong><small>{data.folders.length} 个分类</small></button>
+              <button className="home-card" onClick={() => setSource('vault')}><span>{vaultStatus.unlocked ? '🔓' : '🔒'}</span><strong>保险箱</strong><small>{vaultStatus.unlocked ? `${vaultData.entries.length} 条安全记录` : '独立加密数据库'}</small></button>
+              <button className="home-card" onClick={() => setBackupModalOpen(true)}><span>🗄</span><strong>备份 / 恢复</strong><small>导出普通笔记与保险箱数据</small></button>
+            </div>
+          </div>
+        ) : source === 'attachments' || source === 'favorites' || source === 'trash' ? (
+          <PlaceholderModulePage source={source} />
+        ) : source === 'settings' ? (
           <div className="settings-page">
             <div className="settings-header">
               <div>
@@ -1912,7 +1996,7 @@ ${result.filePath}`)
               </div>
             </div>
           </div>
-        ) : !showingVault ? (
+        ) : source === 'normal' ? (
           <>
             <div className="breadcrumbs">
               <button onClick={() => { setSource('normal'); setSelectedFolderId(''); setSelectedNoteId('') }}>全部笔记</button>
@@ -1971,10 +2055,19 @@ ${result.filePath}`)
                 </div> : null}
                 {false ? <div className="image-mini-toolbar"><span>图片大小</span><button onClick={() => resizeSelectedImage('original')}>原始</button><button onClick={() => resizeSelectedImage(25)}>25%</button><button onClick={() => resizeSelectedImage(50)}>50%</button><button onClick={() => resizeSelectedImage(75)}>75%</button><button onClick={() => resizeSelectedImage(100)}>100%</button><button onClick={() => resizeSelectedImage('fit')}>适应宽度</button></div> : null}
                 {selectedNote.noteType !== 'mind_map' ? <div className="editor-meta"><span>{noteTypeLabel(selectedNote.noteType)}</span><span>{selectedFolder?.name ?? '未分类'}</span><span>{stripHtml(selectedNote.content).trim().length} 字</span>{query ? <span>搜索词：{searchText}</span> : null}</div> : null}
-                {selectedNote.noteType === 'rich_text' ? <TiptapEditor content={selectedNote.content || '<p></p>'} editable={!query} onChange={(html) => { void updateSelectedContent(html) }} /> : selectedNote.noteType === 'markdown' ? <div className="markdown-shell"><div className="markdown-editor-pane"><textarea className="plain-editor markdown-source-editor" value={normalizedMarkdownSource} placeholder="# 这里写 Markdown" onChange={(e) => void updateSelectedContent(e.target.value)} onContextMenu={(e) => { e.preventDefault(); setEditorMenu({ x: e.clientX, y: e.clientY }) }} /></div><div className="markdown-preview markdown-rendered">{markdownPreviewHtml ? <div dangerouslySetInnerHTML={{ __html: markdownPreviewHtml }} /> : <div className="markdown-empty">在左侧输入 Markdown，右侧实时预览。</div>}</div></div> : <MindMapEditor value={selectedNote.content} onChange={(val) => void updateSelectedContent(val)} />}
+                {selectedNote.noteType === 'rich_text' ? <TiptapEditor key={selectedNote.id} content={selectedNote.content || '<p></p>'} editable={!query} onChange={(html) => { void updateSelectedContent(html) }} /> : selectedNote.noteType === 'markdown' ? <div className="markdown-shell"><div className="markdown-editor-pane"><textarea className="plain-editor markdown-source-editor" value={normalizedMarkdownSource} placeholder="# 这里写 Markdown" onChange={(e) => void updateSelectedContent(e.target.value)} onContextMenu={(e) => { e.preventDefault(); setEditorMenu({ x: e.clientX, y: e.clientY }) }} /></div><div className="markdown-preview markdown-rendered">{markdownPreviewHtml ? <div dangerouslySetInnerHTML={{ __html: markdownPreviewHtml }} /> : <div className="markdown-empty">在左侧输入 Markdown，右侧实时预览。</div>}</div></div> : <MindMapEditor value={selectedNote.content} onChange={(val) => void updateSelectedContent(val)} />}
               </>
             )}
           </>
+        ) : source === 'vault' && !vaultStatus.unlocked ? (
+          <div className="vault-locked-page">
+            <div className="vault-locked-card">
+              <div className="vault-locked-icon">🔒</div>
+              <h1>{vaultStatus.initialized ? '保险箱已锁定' : '设置保险箱'}</h1>
+              <p>保险箱使用独立数据库，内容默认不加载、不参与普通搜索。解锁后可管理登录账号、安全笔记、助记词和私钥。</p>
+              <button className="primary" onClick={() => setVaultAuthMode(vaultStatus.initialized ? 'unlock' : 'init')}>{vaultStatus.initialized ? '解锁保险箱' : '创建并解锁'}</button>
+            </div>
+          </div>
         ) : (
           <>
             <div className="breadcrumbs vault-breadcrumbs"><span className="crumb-current">保险箱</span>{vaultBreadcrumbFolders.map((folder) => (<span key={folder.id}><span className="crumb-sep">›</span><button onClick={() => guardVaultNavigation(() => { setSource('vault'); setSelectedVaultFolderId(folder.id); setSelectedVaultEntryId('') })}>{folder.name}</button></span>))}{selectedVaultEntry ? <><span className="crumb-sep">›</span><span className="crumb-current">{selectedVaultEntry.title}</span></> : null}</div>
@@ -2078,6 +2171,44 @@ ${result.filePath}`)
       {vaultAuthMode && <div className="modal-mask" onClick={() => setVaultAuthMode(null)}><div className="modal-card" onClick={(e) => e.stopPropagation()}><div className="modal-title">{vaultAuthMode === 'init' ? '初始化保险箱' : '解锁保险箱'}</div><input type="password" value={vaultPassword1} onChange={(e) => setVaultPassword1(e.target.value)} onKeyDown={(e) => handleEnterEscape(e, () => { void submitVaultAuth() }, () => setVaultAuthMode(null))} placeholder="输入保险箱密码" autoFocus />{vaultAuthMode === 'init' && <input type="password" value={vaultPassword2} onChange={(e) => setVaultPassword2(e.target.value)} onKeyDown={(e) => handleEnterEscape(e, () => { void submitVaultAuth() }, () => setVaultAuthMode(null))} placeholder="再次输入保险箱密码" />} {vaultError ? <div className="vault-error">{vaultError}</div> : <div className="vault-subtle">保险箱使用独立数据库 seacat-note-vault.db，默认不加载、不参与全文搜索。</div>}<div className="modal-actions"><button onClick={() => setVaultAuthMode(null)}>取消</button><button className="primary" onClick={() => void submitVaultAuth()}>{vaultAuthMode === 'init' ? '创建并解锁' : '解锁'}</button></div></div></div>}
       {backupModalOpen && <div className="modal-mask" onClick={() => !backupBusy && setBackupModalOpen(false)}><div className="modal-card" onClick={(e) => e.stopPropagation()}><div className="modal-title">备份 / 恢复</div><div className="vault-subtle">导出时会把普通笔记、保险箱、附件等应用数据一起打包，并使用你输入的备份密码整体加密。没有这个密码，无法解出备份内容。</div><input type="password" value={backupPassword} onChange={(e) => setBackupPassword(e.target.value)} placeholder="输入备份密码" autoFocus /><div className="modal-actions"><button onClick={() => !backupBusy && setBackupModalOpen(false)} disabled={backupBusy}>取消</button><button onClick={() => void importBackup()} disabled={backupBusy}>{backupBusy ? '处理中...' : '导入备份'}</button><button className="primary" onClick={() => void exportBackup()} disabled={backupBusy}>{backupBusy ? '处理中...' : '导出加密备份'}</button></div>{backupNotice ? <div className="vault-subtle backup-notice">{backupNotice}</div> : null}</div></div>}
       {dragGhost && <div className="drag-ghost" style={{ left: dragGhost.x, top: dragGhost.y }}>{dragGhost.label}</div>}
+    </div>
+  )
+}
+
+function moduleTitle(source: SourceType) {
+  if (source === 'home') return '首页'
+  if (source === 'normal') return '笔记中心'
+  if (source === 'vault') return '保险箱'
+  if (source === 'attachments') return '附件中心'
+  if (source === 'favorites') return '收藏夹'
+  if (source === 'trash') return '回收站'
+  if (source === 'settings') return '设置'
+  return '关于'
+}
+
+function moduleSubtitle(source: SourceType) {
+  if (source === 'home') return '快速进入常用工作区'
+  if (source === 'attachments') return '预留一级模块；不改当前数据模型'
+  if (source === 'favorites') return '预留一级模块；后续可接入收藏标记'
+  if (source === 'trash') return '预留一级模块；后续可接入软删除'
+  if (source === 'settings') return '界面、字体与备份路径'
+  return '本地优先 · 独立模块'
+}
+
+function PlaceholderModulePage({ source }: { source: SourceType }) {
+  const title = moduleTitle(source)
+  const descriptions: Record<string, string> = {
+    attachments: '附件中心已经作为一级入口预留。本轮不新增附件表、不迁移数据库，后续可从笔记内容中的图片和文件引用派生索引。',
+    favorites: '收藏夹已经作为一级入口预留。本轮不修改 notes 或 vault_entries 表，后续可通过独立元数据或前端派生规则接入。',
+    trash: '回收站已经作为一级入口预留。当前删除仍沿用现有逻辑，本轮不引入软删除字段或迁移。',
+  }
+  return (
+    <div className="placeholder-page">
+      <div className="placeholder-card">
+        <div className="placeholder-icon">{source === 'attachments' ? '📎' : source === 'favorites' ? '⭐' : '🗑'}</div>
+        <h1>{title}</h1>
+        <p>{descriptions[source] || '该模块已纳入 V2 信息架构。'}</p>
+      </div>
     </div>
   )
 }
